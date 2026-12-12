@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Said Projects</title>
-<meta name="claude:search" content="A full-screen portfolio website for a video and photography studio. Project films and photographs fill the screen and change on their own, with a row of frosted project tabs along the bottom, an Info panel with the studio statement, services and an enquiry form, and a Work index that shows each project as a sideways-scrolling film strip of its frames. Black, white and warm grey, cinematic and minimal, with brand films playing full screen.">
+<meta name="claude:search" content="A full-screen portfolio website for a video and photography studio. Project films and photographs fill the screen and change on their own, with a row of frosted project tabs along the bottom, an Info panel with the studio statement, services and an enquiry form, and a Work index that shows each project as a sideways-scrolling film strip of its frames. Black, white and warm grey, cinematic and minimal, with brand films playing full screen and vertical social reels shown side by side.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
@@ -36,6 +36,10 @@ a{color:inherit}
 .slide .media{position:absolute;inset:0;transform:scale(1.07);transition:transform 8s cubic-bezier(.2,.6,.3,1)}
 .slide.on .media{transform:scale(1)}
 .media .frame,.media video,.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background-size:cover;background-position:center}
+.media.tri,.media.solo{display:flex;justify-content:center;align-items:stretch;gap:3px;background:#0b0b0b center/cover no-repeat}
+.vc{position:relative;flex:none;height:100%;aspect-ratio:9/16;overflow:hidden}
+.media.ph{display:none}
+@media (max-aspect-ratio:4/5){.slide.hasph .media.main{display:none}.slide .media.ph{display:block}.media.tri .vc:not(:first-child){display:none}.media.tri .vc,.media.solo .vc{width:100%;aspect-ratio:auto}}
 .slide[data-k=film] .media .frame{background-size:135% 135%;animation:drift 20s ease-in-out infinite alternate}
 .shade{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 50%,rgba(0,0,0,0) 40%,rgba(0,0,0,.35));pointer-events:none}
 .grain{position:absolute;inset:0;pointer-events:none;opacity:.13;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
@@ -80,6 +84,7 @@ body.work .row{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:
 .strip{display:flex;gap:2px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding-right:var(--m);scroll-behavior:smooth}
 .strip::-webkit-scrollbar{display:none}
 .th{position:relative;flex:none;height:clamp(108px,17vh,200px);aspect-ratio:16/9;overflow:hidden;border:0;padding:0;background:#222;cursor:zoom-in;scroll-snap-align:start}
+.th.tv{aspect-ratio:9/16}
 .th .frame,.th img,.th video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background-size:cover;background-position:center;transition:filter .3s}
 .th:hover .frame,.th:hover img,.th:hover video{filter:brightness(1.1)}
 .th:focus-visible{outline:2px solid #fff;outline-offset:-2px}
@@ -183,6 +188,7 @@ body.info .info{grid-template-rows:1fr}
 .lb button:focus-visible{outline:2px solid #fff;outline-offset:2px}
 .lb-stage{position:relative;display:grid;place-items:center;padding:0 max(56px,5vw)}
 .lb-media{position:relative;width:min(100%,calc((100svh - 150px) * 16 / 9));aspect-ratio:16/9;max-height:100%;overflow:hidden;background:#111}
+.lb-media.vert{aspect-ratio:9/16;width:auto;height:100%;max-width:100%}
 .lb-media .frame,.lb-media img,.lb-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background-size:cover;background-position:center}
 .lb-media .msg{position:absolute;inset:0;display:grid;place-items:center;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .lb .prev,.lb .next{position:absolute;top:50%;transform:translateY(-50%);font-size:26px}
@@ -190,7 +196,7 @@ body.info .info{grid-template-rows:1fr}
 .lb-cap{padding:12px max(16px,3vw) 18px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
 .lb-cap b{font-size:20px}
 .lb-cap span{opacity:.65}
-@media (max-width:600px){.lb-stage{padding:0 8px}.lb .prev,.lb .next{top:auto;bottom:-50px;transform:none}.lb .prev{left:8px}.lb .next{right:8px}.lb-cap{padding-bottom:62px}}
+@media (max-width:600px){.lb-stage{padding:0 8px}.lb .prev,.lb .next{top:auto;bottom:-50px;transform:none}.lb .prev{left:8px}.lb .next{right:8px}.lb-cap{padding:12px 60px 62px}}
 </style>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Viewer">
   <div class="lb-bar"><span id="lbCount"></span><button type="button" id="lbClose">Close ✕</button></div>
@@ -207,10 +213,12 @@ body.info .info{grid-template-rows:1fr}
 /* ---- Your work lives here ----
    Each project: t title, m short description, k "film" or "photo", media: a list of files in /media.
    A film is {video:"full film.mp4", loop:"short silent loop.mp4", poster:"still.jpg"}: the loop plays on the
-   home screen, the full film (with sound) plays in the viewer. A photo is {src:"photo.jpg"}. */
+   home screen, the full film (with sound) plays in the viewer. A photo is {src:"photo.jpg"}. Add vert:1 to anything shot vertically (9:16).
+   phone:{loop,poster} gives a vertical version for the home screen on phones; layout:"tri" shows three vertical clips side by side. */
 const P=[
- {t:"Showreel 2026",m:"Film and photography",k:"film",reel:1,bg:"#111",media:[{video:"media/reel/reel.mp4",loop:"media/reel/reel.mp4",poster:"media/reel/reel.jpg"},{src:"media/goodwash/05.jpg"},{src:"media/ferrari/01.jpg"},{src:"media/goodwash/08.jpg"},{src:"media/ferrari/05.jpg"},{src:"media/goodwash/04.jpg"},{src:"media/ferrari/03.jpg"}]},
- {t:"The Goodwash Company",m:"Brand film",k:"film",bg:"#111",media:[{video:"media/goodwash/film.mp4",loop:"media/goodwash/loop.mp4",poster:"media/goodwash/loop.jpg"},{src:"media/goodwash/01.jpg"},{src:"media/goodwash/02.jpg"},{src:"media/goodwash/03.jpg"},{src:"media/goodwash/04.jpg"},{src:"media/goodwash/05.jpg"},{src:"media/goodwash/06.jpg"},{src:"media/goodwash/07.jpg"},{src:"media/goodwash/08.jpg"}]},
+ {t:"Showreel 2026",m:"Film and photography",k:"film",reel:1,bg:"#111",phone:{loop:"media/reel/reel-v.mp4",poster:"media/reel/reel-v.jpg"},media:[{video:"media/reel/reel.mp4",loop:"media/reel/reel.mp4",poster:"media/reel/reel.jpg"},{video:"media/reel/reel-v.mp4",loop:"media/reel/reel-v.mp4",poster:"media/reel/reel-v.jpg",vert:1},{src:"media/goodwash/05.jpg"},{src:"media/ferrari/01.jpg"},{src:"media/goodwash/08.jpg"},{src:"media/ferrari/05.jpg"},{src:"media/goodwash/04.jpg"},{src:"media/ferrari/03.jpg"}]},
+ {t:"The Goodwash Company",m:"Brand film",k:"film",bg:"#111",phone:{loop:"media/goodwash/vertical-loop.mp4",poster:"media/goodwash/vertical.jpg"},media:[{video:"media/goodwash/film.mp4",loop:"media/goodwash/loop.mp4",poster:"media/goodwash/loop.jpg"},{video:"media/goodwash/vertical.mp4",loop:"media/goodwash/vertical-loop.mp4",poster:"media/goodwash/vertical.jpg",vert:1},{src:"media/goodwash/01.jpg"},{src:"media/goodwash/02.jpg"},{src:"media/goodwash/03.jpg"},{src:"media/goodwash/04.jpg"},{src:"media/goodwash/05.jpg"},{src:"media/goodwash/06.jpg"},{src:"media/goodwash/07.jpg"},{src:"media/goodwash/08.jpg"}]},
+ {t:"The Goodwash Company",m:"Social reels",k:"film",layout:"tri",bgimg:"media/goodwash-social/bg.jpg",bg:"#111",media:[{video:"media/goodwash-social/07.mp4",loop:"media/goodwash-social/07-loop.mp4",poster:"media/goodwash-social/07.jpg",vert:1},{video:"media/goodwash-social/05.mp4",loop:"media/goodwash-social/05-loop.mp4",poster:"media/goodwash-social/05.jpg",vert:1},{video:"media/goodwash-social/04.mp4",loop:"media/goodwash-social/04-loop.mp4",poster:"media/goodwash-social/04.jpg",vert:1},{video:"media/goodwash-social/06.mp4",loop:"media/goodwash-social/06-loop.mp4",poster:"media/goodwash-social/06.jpg",vert:1},{video:"media/goodwash-social/03.mp4",loop:"media/goodwash-social/03-loop.mp4",poster:"media/goodwash-social/03.jpg",vert:1},{video:"media/goodwash-social/02.mp4",loop:"media/goodwash-social/02-loop.mp4",poster:"media/goodwash-social/02.jpg",vert:1}]},
  {t:"The Amalgam Collection",m:"Ferrari 250 TR",k:"film",bg:"#111",media:[{video:"media/ferrari/film.mp4",loop:"media/ferrari/loop.mp4",poster:"media/ferrari/loop.jpg"},{src:"media/ferrari/01.jpg"},{src:"media/ferrari/02.jpg"},{src:"media/ferrari/03.jpg"},{src:"media/ferrari/04.jpg"},{src:"media/ferrari/05.jpg"},{src:"media/ferrari/06.jpg"},{src:"media/ferrari/07.jpg"},{src:"media/ferrari/08.jpg"}]}
 ];
 const LOGO=document.querySelector(".bar img").src;
@@ -235,14 +243,19 @@ const frameHTML=(f,full)=>{
 };
 
 /* slides */
-stage.innerHTML=P.map((p,i)=>'<section class="slide" data-k="'+esc(p.k)+'" aria-hidden="true"><div class="media">'+frameHTML(framesOf(p)[0],true)+'</div><div class="shade"></div>'+(p.reel?'<div class="hl"><img src="'+LOGO+'" alt=""></div>':'<h2 class="ttl xb">'+esc(p.t)+'</h2>')+'<div class="grain"></div></section>').join("");
+const slideMedia=p=>{const fr=framesOf(p);
+  if(p.layout==="tri")return '<div class="media tri"'+(p.bgimg?' style="background-image:url(\''+esc(p.bgimg)+'\')"':'')+'>'+fr.filter(f=>f.vert).slice(0,3).map(f=>'<div class="vc">'+frameHTML(f,true)+'</div>').join("")+'</div>';
+  if(fr[0].vert)return '<div class="media solo"'+(p.bgimg?' style="background-image:url(\''+esc(p.bgimg)+'\')"':'')+'><div class="vc">'+frameHTML(fr[0],true)+'</div></div>';
+  return '<div class="media main">'+frameHTML(fr[0],true)+'</div>'+(p.phone?'<div class="media ph">'+frameHTML({video:p.phone.loop,poster:p.phone.poster},true)+'</div>':'');
+};
+stage.innerHTML=P.map((p,i)=>'<section class="slide'+(p.phone?' hasph':'')+'" data-k="'+esc(p.k)+'" aria-hidden="true">'+slideMedia(p)+'<div class="shade"></div>'+(p.reel?'<div class="hl"><img src="'+LOGO+'" alt=""></div>':'<h2 class="ttl xb">'+esc(p.t)+'</h2>')+'<div class="grain"></div></section>').join("");
 const slides=[...stage.children];
 
 /* rail: one tab per project */
 rail.innerHTML=P.map((p,i)=>'<div class="col"><button type="button" class="tab glass" data-i="'+i+'" aria-current="false"><b>'+esc(p.t)+'</b><span>'+esc(p.m)+'</span><i></i></button></div>').join("");
 /* work: each project as a film strip of its frames */
 const wk=$("wk");
-wk.innerHTML=P.map((p,i)=>{const fr=framesOf(p);return '<div class="row" style="--d:'+i+'"><div class="strip">'+fr.map((f,j)=>'<button type="button" class="th" data-i="'+i+'" data-f="'+j+'" aria-label="'+esc(p.t)+', frame '+(j+1)+'">'+frameHTML(f,false)+'</button>').join("")+'</div><div class="rc"><button type="button" class="rt" data-i="'+i+'"><b class="xb">'+esc(p.t)+'</b><span>'+esc(p.m)+'</span></button><span class="rn">'+fr.length+(fr.length===1?' frame':' frames')+'</span><div class="ra"><button type="button" data-d="-1" aria-label="Scroll '+esc(p.t)+' back">←</button><button type="button" data-d="1" aria-label="Scroll '+esc(p.t)+' forward">→</button></div></div></div>'}).join("");
+wk.innerHTML=P.map((p,i)=>{const fr=framesOf(p);return '<div class="row" style="--d:'+i+'"><div class="strip">'+fr.map((f,j)=>'<button type="button" class="th'+(f.vert?' tv':'')+'" data-i="'+i+'" data-f="'+j+'" aria-label="'+esc(p.t)+', frame '+(j+1)+'">'+frameHTML(f,false)+'</button>').join("")+'</div><div class="rc"><button type="button" class="rt" data-i="'+i+'"><b class="xb">'+esc(p.t)+'</b><span>'+esc(p.m)+'</span></button><span class="rn">'+fr.length+(fr.length===1?' frame':' frames')+'</span><div class="ra"><button type="button" data-d="-1" aria-label="Scroll '+esc(p.t)+' back">←</button><button type="button" data-d="1" aria-label="Scroll '+esc(p.t)+' forward">→</button></div></div></div>'}).join("");
 const syncArrows=()=>{for(const r of wk.querySelectorAll(".row")){const st=r.querySelector(".strip"),b=r.querySelectorAll(".ra button");b[0].disabled=st.scrollLeft<4;b[1].disabled=st.scrollLeft+st.clientWidth>=st.scrollWidth-4;r.querySelector(".ra").style.visibility=b[0].disabled&&b[1].disabled?"hidden":""}};
 wk.querySelectorAll(".strip").forEach(st=>st.addEventListener("scroll",syncArrows,{passive:true}));
 addEventListener("resize",syncArrows);
@@ -262,9 +275,11 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 /* slideshow */
 let cur=-1,elapsed=0,last=performance.now();
 const paused=()=>still||body.classList.contains("work")||body.classList.contains("info")||lb.classList.contains("open")||document.hidden;
+const playIn=(s,on)=>s.querySelectorAll("video").forEach(v=>{v.muted=true;if(on&&v.offsetParent)v.play().catch(()=>{});else v.pause()});
+addEventListener("resize",()=>{if(cur>=0)playIn(slides[cur],true)});
 const go=i=>{
   const n=(i+P.length)%P.length;if(n===cur)return;
-  slides.forEach((s,k)=>{const on=k===n;s.classList.toggle("on",on);s.setAttribute("aria-hidden",!on);const v=s.querySelector("video");if(v){v.muted=true;if(on)v.play().catch(()=>{});else v.pause()}});
+  slides.forEach((s,k)=>{const on=k===n;s.classList.toggle("on",on);s.setAttribute("aria-hidden",!on);playIn(s,on)});
   tabs.forEach((t,k)=>{t.setAttribute("aria-current",k===n);t.querySelector("i").style.transform="scaleX(0)"});
   cur=n;elapsed=0;
   if(!body.classList.contains("work")){const t=tabs[n],r=t.getBoundingClientRect();if(r.left<0||r.right>innerWidth)rail.scrollTo({left:t.parentElement.offsetLeft-12,behavior:still?"auto":"smooth"})}
@@ -300,6 +315,7 @@ stage.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouc
 /* viewer */
 let vp=0,vf=0,lastFocus=null;
 const showItem=()=>{const p=P[vp],fr=framesOf(p),f=fr[vf];
+  lbMedia.className="lb-media"+(f.vert?" vert":"");
   if(f.video)lbMedia.innerHTML='<video controls autoplay playsinline'+(p.reel?' loop muted':'')+(f.poster?' poster="'+esc(f.poster)+'"':'')+' src="'+esc(f.video)+'"></video>';
   else if(f.src)lbMedia.innerHTML='<img src="'+esc(f.src)+'" alt="'+esc(p.t)+'">';
   else lbMedia.innerHTML=frameHTML(f,true)+(p.reel?'<div class="msg">Your showreel plays here</div>':'<div class="msg">'+(p.k==="film"?"Your film plays here":"Your photograph shows here")+'</div>');
