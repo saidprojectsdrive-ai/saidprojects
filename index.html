@@ -56,6 +56,7 @@ a{color:inherit}
 <style>
 .work{padding:clamp(64px,10vw,140px) 0 clamp(24px,4vw,48px)}
 .proj{margin-bottom:clamp(72px,10vw,140px)}
+.proj:last-child{margin-bottom:0}
 .ph-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px;padding:0 var(--g);margin-bottom:clamp(16px,2vw,28px)}
 .ph-head h2{margin:0;font-size:clamp(34px,6.2vw,96px);text-transform:uppercase;text-wrap:balance}
 .ph-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;color:rgba(255,255,255,.68);font-size:15px}
@@ -74,7 +75,7 @@ a{color:inherit}
 .pl{position:absolute;left:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center}
 .pl::before{content:"";margin-left:3px;border-left:10px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}
 .ra{display:flex;gap:4px}
-.ra button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;cursor:pointer;transition:background .2s,border-color .2s}
+.ra button{display:grid;place-items:center;font-size:18px;width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;cursor:pointer;transition:background .2s,border-color .2s}
 .ra button:hover{background:rgba(255,255,255,.14);border-color:#fff}
 .ra button:disabled{opacity:.25;cursor:default;background:transparent;border-color:rgba(255,255,255,.3)}
 @media (hover:none){.ra{display:none}}
@@ -83,21 +84,35 @@ a{color:inherit}
 <main class="work" id="work" aria-label="Work"><div id="projects"></div></main>
 
 <style>
-.foot{padding:clamp(56px,9vw,120px) var(--g) 28px;border-top:1px solid var(--line)}
-.go{display:inline-flex;align-items:center;gap:.3em;background:none;border:0;padding:0;cursor:pointer;font-size:clamp(40px,8vw,120px);text-align:left}
-.go i{font-style:normal;display:inline-block;transition:transform .3s}
-.go:hover i,.go:focus-visible i{transform:translate(8px,-8px)}
-.go:focus-visible{outline:2px solid #fff;outline-offset:6px}
-.fl{display:flex;flex-wrap:wrap;gap:10px 36px;margin-top:28px;font-size:17px}
-.fl a{text-decoration:none;border-bottom:1px solid rgba(255,255,255,.35)}
-.fl a:hover{border-color:#fff}
-.fb{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:clamp(48px,7vw,96px);color:rgba(255,255,255,.5);font-size:13px}
-.fb a{text-decoration:none}
+.foot{padding:clamp(64px,10vw,140px) var(--g) 28px;border-top:1px solid var(--line)}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:40px 64px;align-items:end}
+.go{display:inline;background:none;border:0;padding:0;cursor:pointer;text-align:left;font-size:clamp(44px,8vw,128px);line-height:.92;color:#fff}
+.go .nw{white-space:nowrap;background:none}
+.go span:not(.nw){background:linear-gradient(#fff,#fff) 0 100%/0 3px no-repeat;transition:background-size .45s cubic-bezier(.2,.7,.2,1)}
+.go:hover span:not(.nw),.go:focus-visible span:not(.nw){background-size:100% 3px}
+.go .arr{display:inline-block;width:.5em;height:.5em;margin-left:.14em;vertical-align:.04em;transition:transform .35s cubic-bezier(.2,.7,.2,1)}
+.go:hover .arr,.go:focus-visible .arr{transform:translate(.06em,-.06em)}
+.go:focus-visible{outline:none}
+.fc{margin:0;display:grid;gap:22px}
+.fc div{display:grid;gap:4px;padding-top:14px;border-top:1px solid var(--line)}
+.fc dt{font-size:13px;color:rgba(255,255,255,.5)}
+.fc dd{margin:0;font-size:clamp(17px,1.6vw,21px)}
+.fc a{text-decoration:none;background:linear-gradient(currentColor,currentColor) 0 100%/0 1px no-repeat;transition:background-size .35s}
+.fc a:hover,.fc a:focus-visible{background-size:100% 1px}
+.fb{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:clamp(56px,8vw,110px);color:rgba(255,255,255,.5);font-size:13px}
+.fb a{display:inline-flex;align-items:center;gap:6px;text-decoration:none}
+.fb a:hover{color:#fff}
+@media (max-width:760px){.fgrid{grid-template-columns:minmax(0,1fr)}}
 </style>
 <footer class="foot">
-  <button type="button" class="go xb" id="goStart">Start a project <i aria-hidden="true">↗</i></button>
-  <div class="fl"><a href="mailto:info@saidprojects.com">info@saidprojects.com</a><a href="https://www.instagram.com/_saidprojects/" rel="noopener">Instagram @_saidprojects</a></div>
-  <div class="fb"><span>© <span id="yr">2026</span> Said Projects</span><a href="#hero" id="toTop">Back to top ↑</a></div>
+  <div class="fgrid">
+    <div><button type="button" class="go xb" id="goStart"><span>Start a</span> <span class="nw"><span>project</span><svg class="arr" viewBox="0 0 48 48" aria-hidden="true" focusable="false"><path d="M11 37 34 14M15 12h21v21" fill="none" stroke="currentColor" stroke-width="5.5" stroke-linecap="square"/></svg></span></button></div>
+    <dl class="fc">
+      <div><dt>Email</dt><dd><a href="mailto:info@saidprojects.com">info@saidprojects.com</a></dd></div>
+      <div><dt>Instagram</dt><dd><a href="https://www.instagram.com/_saidprojects/" rel="noopener">@_saidprojects</a></dd></div>
+    </dl>
+  </div>
+  <div class="fb"><span>© <span id="yr">2026</span> Said Projects</span><a href="#hero" id="toTop">Back to top <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M12 19V5M6 11l6-6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></a></div>
 </footer>
 
 <style>
@@ -167,7 +182,7 @@ body.info .info{grid-template-rows:1fr}
       <fieldset id="fFor"><legend>What's it for?</legend><button type="button" class="chip" aria-pressed="false">Property</button><button type="button" class="chip" aria-pressed="false">Automotive</button><button type="button" class="chip" aria-pressed="false">Brand</button><button type="button" class="chip" aria-pressed="false">Something else</button></fieldset>
       <label for="eName"><span>Your name</span><input id="eName" autocomplete="name" placeholder="Name"></label>
       <label for="eMsg"><span>Tell us about it</span><textarea id="eMsg" rows="3" placeholder="Location, dates, where it'll be posted"></textarea></label>
-      <button type="submit" class="send">Send enquiry <span aria-hidden="true">→</span></button>
+      <button type="submit" class="send">Send enquiry <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></button>
       <p class="sent" id="sent" role="status"></p>
     </form>
   </div></div></div>
@@ -185,7 +200,8 @@ body.info .info{grid-template-rows:1fr}
 .lb-media.vert{aspect-ratio:9/16;width:auto;height:100%;max-width:100%}
 .lb-media .frame,.lb-media img,.lb-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background-size:cover;background-position:center}
 .lb-media .msg{position:absolute;inset:0;display:grid;place-items:center;text-shadow:0 1px 8px rgba(0,0,0,.6)}
-.lb .prev,.lb .next{position:absolute;top:50%;transform:translateY(-50%);font-size:26px}
+.lb .prev,.lb .next{position:absolute;top:50%;transform:translateY(-50%);font-size:30px;display:grid;place-items:center}
+.lbx{display:inline-flex;align-items:center;gap:8px;font-size:15px}
 .lb .prev{left:4px}.lb .next{right:4px}
 .lb-cap{padding:12px max(16px,3vw) 18px;display:flex;flex-wrap:wrap;gap:4px 18px;align-items:baseline}
 .lb-cap b{font-size:20px}
@@ -193,11 +209,11 @@ body.info .info{grid-template-rows:1fr}
 @media (max-width:600px){.lb-stage{padding:0 8px}.lb .prev,.lb .next{top:auto;bottom:-50px;transform:none}.lb .prev{left:8px}.lb .next{right:8px}.lb-cap{padding:12px 60px 62px}}
 </style>
 <div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Viewer">
-  <div class="lb-bar"><span id="lbCount"></span><button type="button" id="lbClose">Close ✕</button></div>
+  <div class="lb-bar"><span id="lbCount"></span><button type="button" id="lbClose" class="lbx">Close <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></button></div>
   <div class="lb-stage">
-    <button type="button" class="prev" id="lbPrev" aria-label="Previous frame">←</button>
+    <button type="button" class="prev" id="lbPrev" aria-label="Previous"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg></button>
     <div class="lb-media" id="lbMedia"></div>
-    <button type="button" class="next" id="lbNext" aria-label="Next frame">→</button>
+    <button type="button" class="next" id="lbNext" aria-label="Next"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg></button>
   </div>
   <div class="lb-cap"><b class="xb" id="lbTitle"></b><span id="lbMeta"></span></div>
 </div>
@@ -234,7 +250,7 @@ const RI=Math.max(0,P.findIndex(p=>p.reel));
 
 /* projects, one after another down the page */
 $("projects").innerHTML=P.map((p,i)=>{if(i===RI)return "";const fr=framesOf(p),f0=fr[0];if(!f0)return "";
-  return '<article class="proj" id="p'+i+'"><div class="ph-head"><h2 class="xb">'+esc(p.t)+'</h2><div class="ph-meta"><span>'+esc(p.m)+'</span><span class="rn">'+count(fr)+'</span>'+(fr.length>1?'<div class="ra"><button type="button" data-d="-1" aria-label="Scroll '+esc(p.t)+' back">←</button><button type="button" data-d="1" aria-label="Scroll '+esc(p.t)+' forward">→</button></div>':'')+'</div></div>'
+  return '<article class="proj" id="p'+i+'"><div class="ph-head"><h2 class="xb">'+esc(p.t)+'</h2><div class="ph-meta"><span>'+esc(p.m)+'</span><span class="rn">'+count(fr)+'</span>'+(fr.length>1?'<div class="ra"><button type="button" data-d="-1" aria-label="Scroll '+esc(p.t)+' back"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></button><button type="button" data-d="1" aria-label="Scroll '+esc(p.t)+' forward"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></button></div>':'')+'</div></div>'
    +'<button type="button" class="pv'+(p.phone?' hasph':'')+'" data-i="'+i+'" data-f="0" aria-label="Play '+esc(p.t)+'">'+vid(f0.loop||f0.video,f0.poster,"main")+(p.phone?vid(p.phone.loop,p.phone.poster,"ph"):"")+'<span class="shade"></span></button>'
    +(fr.length>1?'<div class="strip">'+fr.map((f,j)=>'<button type="button" class="th'+(f.vert?' tv':'')+'" data-i="'+i+'" data-f="'+j+'" aria-label="'+esc(p.t)+', film '+(j+1)+'">'+thumb(f)+'</button>').join("")+'</div>':'')
    +'</article>'}).join("");
