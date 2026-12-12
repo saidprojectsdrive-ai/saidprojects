@@ -213,11 +213,11 @@ body.info .info{grid-template-rows:1fr}
 /* ---- Your work lives here ----
    Each project: t title, m short description, k "film" or "photo", media: a list of files in /media.
    A film is {video:"full film.mp4", loop:"short silent loop.mp4", poster:"still.jpg"}: the loop plays on the
-   home screen, the full film (with sound) plays in the viewer. A photo is {src:"photo.jpg"}. Add vert:1 to anything shot vertically (9:16).
+   home screen, the full film (with sound) plays in the viewer. A photo is {src:"photo.jpg"}. dur sets how long a project stays on the home screen, in ms (default 8000). Add vert:1 to anything shot vertically (9:16).
    phone:{loop,poster} gives a vertical version for the home screen on phones; layout:"tri" shows three vertical clips side by side. */
 const P=[
  {t:"Showreel 2026",m:"Film and photography",k:"film",reel:1,bg:"#111",phone:{loop:"media/reel/reel-v.mp4",poster:"media/reel/reel-v.jpg"},media:[{video:"media/reel/reel.mp4",loop:"media/reel/reel.mp4",poster:"media/reel/reel.jpg"},{video:"media/reel/reel-v.mp4",loop:"media/reel/reel-v.mp4",poster:"media/reel/reel-v.jpg",vert:1}]},
- {t:"The Goodwash Company",m:"Brand film and social reels",k:"film",bg:"#111",phone:{loop:"media/goodwash/vertical-loop.mp4",poster:"media/goodwash/vertical.jpg"},media:[{video:"media/goodwash/film.mp4",loop:"media/goodwash/loop.mp4",poster:"media/goodwash/loop.jpg"},{video:"media/goodwash/vertical.mp4",loop:"media/goodwash/vertical-loop.mp4",poster:"media/goodwash/vertical.jpg",vert:1},{video:"media/goodwash-social/07.mp4",loop:"media/goodwash-social/07-loop.mp4",poster:"media/goodwash-social/07.jpg",vert:1},{video:"media/goodwash-social/05.mp4",loop:"media/goodwash-social/05-loop.mp4",poster:"media/goodwash-social/05.jpg",vert:1},{video:"media/goodwash-social/04.mp4",loop:"media/goodwash-social/04-loop.mp4",poster:"media/goodwash-social/04.jpg",vert:1},{video:"media/goodwash-social/06.mp4",loop:"media/goodwash-social/06-loop.mp4",poster:"media/goodwash-social/06.jpg",vert:1},{video:"media/goodwash-social/03.mp4",loop:"media/goodwash-social/03-loop.mp4",poster:"media/goodwash-social/03.jpg",vert:1},{video:"media/goodwash-social/02.mp4",loop:"media/goodwash-social/02-loop.mp4",poster:"media/goodwash-social/02.jpg",vert:1}]},
+ {t:"The Goodwash Company",m:"Brand film and social reels",k:"film",bg:"#111",dur:13400,phone:{loop:"media/goodwash/preview-vertical.mp4",poster:"media/goodwash/vertical.jpg"},media:[{video:"media/goodwash/film.mp4",loop:"media/goodwash/preview.mp4",poster:"media/goodwash/loop.jpg"},{video:"media/goodwash/vertical.mp4",loop:"media/goodwash/vertical-loop.mp4",poster:"media/goodwash/vertical.jpg",vert:1},{video:"media/goodwash-social/07.mp4",loop:"media/goodwash-social/07-loop.mp4",poster:"media/goodwash-social/07.jpg",vert:1},{video:"media/goodwash-social/05.mp4",loop:"media/goodwash-social/05-loop.mp4",poster:"media/goodwash-social/05.jpg",vert:1},{video:"media/goodwash-social/04.mp4",loop:"media/goodwash-social/04-loop.mp4",poster:"media/goodwash-social/04.jpg",vert:1},{video:"media/goodwash-social/06.mp4",loop:"media/goodwash-social/06-loop.mp4",poster:"media/goodwash-social/06.jpg",vert:1},{video:"media/goodwash-social/03.mp4",loop:"media/goodwash-social/03-loop.mp4",poster:"media/goodwash-social/03.jpg",vert:1},{video:"media/goodwash-social/02.mp4",loop:"media/goodwash-social/02-loop.mp4",poster:"media/goodwash-social/02.jpg",vert:1}]},
  {t:"The Amalgam Collection",m:"Ferrari 250 TR",k:"film",bg:"#111",media:[{video:"media/ferrari/film.mp4",loop:"media/ferrari/loop.mp4",poster:"media/ferrari/loop.jpg"}]}
 ];
 const LOGO=document.querySelector(".bar img").src;
@@ -274,17 +274,17 @@ if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
 /* slideshow */
 let cur=-1,elapsed=0,last=performance.now();
 const paused=()=>still||body.classList.contains("work")||body.classList.contains("info")||lb.classList.contains("open")||document.hidden;
-const playIn=(s,on)=>s.querySelectorAll("video").forEach(v=>{v.muted=true;if(on&&v.offsetParent)v.play().catch(()=>{});else v.pause()});
+const playIn=(s,on,restart)=>s.querySelectorAll("video").forEach(v=>{v.muted=true;if(on&&v.offsetParent){if(restart){try{v.currentTime=0}catch(e){}}v.play().catch(()=>{})}else v.pause()});
 addEventListener("resize",()=>{if(cur>=0)playIn(slides[cur],true)});
 const go=i=>{
   const n=(i+P.length)%P.length;if(n===cur)return;
-  slides.forEach((s,k)=>{const on=k===n;s.classList.toggle("on",on);s.setAttribute("aria-hidden",!on);playIn(s,on)});
+  slides.forEach((s,k)=>{const on=k===n;s.classList.toggle("on",on);s.setAttribute("aria-hidden",!on);playIn(s,on,on)});
   tabs.forEach((t,k)=>{t.setAttribute("aria-current",k===n);t.querySelector("i").style.transform="scaleX(0)"});
   cur=n;elapsed=0;
   if(!body.classList.contains("work")){const t=tabs[n],r=t.getBoundingClientRect();if(r.left<0||r.right>innerWidth)rail.scrollTo({left:t.parentElement.offsetLeft-12,behavior:still?"auto":"smooth"})}
 };
 const tick=now=>{const dt=now-last;last=now;
-  if(!paused()){elapsed+=dt;tabs[cur].querySelector("i").style.transform="scaleX("+Math.min(1,elapsed/DUR).toFixed(4)+")";if(elapsed>=DUR)go(cur+1)}
+  if(!paused()){const D=P[cur].dur||DUR;elapsed+=dt;tabs[cur].querySelector("i").style.transform="scaleX("+Math.min(1,elapsed/D).toFixed(4)+")";if(elapsed>=D)go(cur+1)}
   requestAnimationFrame(tick)};
 go(0);requestAnimationFrame(tick);
 
