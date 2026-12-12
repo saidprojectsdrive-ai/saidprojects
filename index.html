@@ -4,110 +4,104 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Said Projects</title>
-<meta name="claude:search" content="A full-screen portfolio website for a video and photography studio. Project films and photographs fill the screen and change on their own, with a row of frosted project tabs along the bottom, an Info panel with the studio statement, services and an enquiry form, and a Work index that shows each project as a sideways-scrolling film strip of its frames. Black, white and warm grey, cinematic and minimal, with brand films playing full screen and vertical social reels shown side by side.">
+<meta name="claude:search" content="A portfolio website for a video and photography studio. The showreel fills the first screen with the studio logo floating over it, then each project follows down the page as a wide playing preview with a sideways strip of its films, and a footer to start a project. An Info panel holds the studio statement, services and an enquiry form. Near-black and white, cinematic and minimal.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
 <style>
-/* VOICE  occasion, hushed: a screening room where the work runs on its own
-   IDEA   a projector with a reel index: one frame fills the wall, frosted slate tabs mark each project
-   PICTURE the current project full-bleed, its name in the SAID wordmark's heavy expanded type across it
-   COLOUR one fixed night palette: the media leads, frosted warm-grey glass, white type
+/* VOICE  occasion, hushed: a screening room, the work runs on its own
+   IDEA   a reel you scroll: the showreel fills the first screen, then each project as a wide frame with its films beneath
+   PICTURE full-bleed showreel with the SAID logo floating over it; each project's preview edge to edge
+   COLOUR near-black ground, white type, frosted warm-grey glass; colour comes from the footage
    TYPE   Archivo expanded 800 for titles (echoes the logo) + Archivo 400/500 for text
-   LAYOUT full screen; logo panel top left (Info opens below it), project tabs along the bottom; Work shows each project as a film strip */
-:root{color-scheme:dark;--glass:rgba(34,33,31,.6);--glass-h:rgba(64,62,58,.68);--glass-on:rgba(255,255,255,.26);--line:rgba(255,255,255,.16);--m:12px}
+   LAYOUT full-screen showreel, then projects stacked down the page, footer with contact; logo panel fixed top left, Info opens below it */
+:root{color-scheme:dark;--glass:rgba(34,33,31,.6);--glass-h:rgba(64,62,58,.68);--line:rgba(255,255,255,.16);--m:12px;--g:clamp(12px,3vw,40px)}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%;margin:0;overflow:hidden}
-body{background:#8e8b86;color:#fff;font:14px/1.45 Archivo,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased}
+html{scroll-behavior:smooth}
+body{margin:0;background:#0b0b0b;color:#fff;font:14px/1.45 Archivo,"Helvetica Neue",Arial,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
 button{font:inherit;color:inherit}
 a{color:inherit}
 .glass{background:var(--glass);backdrop-filter:blur(18px) saturate(1.15);-webkit-backdrop-filter:blur(18px) saturate(1.15)}
 .xb{font-weight:800;font-stretch:125%;letter-spacing:-.02em;line-height:.9}
-@keyframes drift{from{background-position:0% 40%}to{background-position:100% 60%}}
-@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+@media (max-width:600px){:root{--m:8px}}
 </style>
 </head>
 <body>
 
 <style>
-.stage{position:fixed;inset:0;overflow:hidden;cursor:pointer;background:#111}
-.slide{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity 1.1s ease,visibility 0s 1.1s;overflow:hidden}
-.slide.on{opacity:1;visibility:visible;transition:opacity 1.1s ease}
-.slide .media{position:absolute;inset:0;transform:scale(1.07);transition:transform 8s cubic-bezier(.2,.6,.3,1)}
-.slide.on .media{transform:scale(1)}
-.media .frame,.media video,.media img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background-size:cover;background-position:center}
-.media.tri,.media.solo{display:flex;justify-content:center;align-items:stretch;gap:3px;background:#0b0b0b center/cover no-repeat}
-.vc{position:relative;flex:none;height:100%;aspect-ratio:9/16;overflow:hidden}
-.media.ph{display:none}
-@media (max-aspect-ratio:4/5){.slide.hasph .media.main{display:none}.slide .media.ph{display:block}.media.tri .vc:not(:first-child){display:none}.media.tri .vc,.media.solo .vc{width:100%;aspect-ratio:auto}}
-.slide[data-k=film] .media .frame{background-size:135% 135%;animation:drift 20s ease-in-out infinite alternate}
+.hero{position:relative;height:100svh;min-height:420px;overflow:hidden;background:#111;cursor:pointer}
+.hero video,.pv video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .shade{position:absolute;inset:0;background:radial-gradient(120% 80% at 50% 50%,rgba(0,0,0,0) 40%,rgba(0,0,0,.35));pointer-events:none}
 .grain{position:absolute;inset:0;pointer-events:none;opacity:.13;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
-.ttl{position:absolute;left:0;right:0;top:50%;margin:0;text-align:center;text-transform:uppercase;white-space:nowrap;color:#fff;opacity:0;transform:translateY(-44%);transition:opacity 1s .35s,transform 1.4s .35s cubic-bezier(.2,.7,.2,1);pointer-events:none;font-size:120px;text-shadow:0 2px 40px rgba(0,0,0,.18)}
-.slide.on .ttl{opacity:.94;transform:translateY(-50%)}
-.hl{position:absolute;left:50%;top:47%;width:clamp(240px,44vw,640px);opacity:0;transform:translate(-50%,-46%) scale(.97);transition:opacity 1.2s .3s,transform 1.6s .3s cubic-bezier(.2,.7,.2,1);pointer-events:none}
+.hl{position:absolute;left:50%;top:47%;width:clamp(240px,44vw,640px);opacity:.85;transform:translate(-50%,-50%);pointer-events:none;will-change:transform,opacity}
 .hl img{display:block;width:100%;height:auto}
-.slide.on .hl{opacity:.85;transform:translate(-50%,-50%) scale(1)}
+.cue{position:absolute;left:50%;bottom:26px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:10px;font-size:13px;opacity:.85;pointer-events:none}
+.cue i{display:block;width:1px;height:42px;background:linear-gradient(#fff,rgba(255,255,255,0));transform-origin:top;animation:cue 2.2s ease-in-out infinite}
+@keyframes cue{0%{transform:scaleY(0);opacity:1}55%{transform:scaleY(1);opacity:1}100%{transform:scaleY(1);opacity:0}}
 .cur{position:fixed;left:0;top:0;z-index:7;width:0;height:0;pointer-events:none}
 .cur i{position:absolute;left:-44px;top:-44px;width:88px;height:88px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:13px;font-weight:500;color:#fff;background:rgba(34,33,31,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);transform:scale(0);transition:transform .35s cubic-bezier(.2,.7,.2,1)}
 .cur.on i{transform:scale(1)}
-@media (hover:hover) and (pointer:fine){.stage{cursor:none}}
+@media (hover:hover) and (pointer:fine){.hero,.pv{cursor:none}}
 </style>
-<main class="stage" id="stage" aria-label="Featured work. Select to view the project."></main>
-<div class="cur" id="cur" aria-hidden="true"><i>View</i></div>
+<section class="hero" id="hero" aria-label="Showreel. Select to play with sound.">
+  <div id="heroMedia"></div>
+  <div class="shade"></div>
+  <div class="hl" id="hl" aria-hidden="true"><img id="hlImg" alt=""></div>
+  <div class="grain"></div>
+  <div class="cue" aria-hidden="true">Scroll<i></i></div>
+</section>
+<div class="cur" id="cur" aria-hidden="true"><i>Play</i></div>
 
 <style>
-.veil{position:fixed;inset:0;z-index:8;background:rgba(120,117,112,.28);backdrop-filter:blur(28px) saturate(.9);-webkit-backdrop-filter:blur(28px) saturate(.9);opacity:0;visibility:hidden;transition:opacity .45s,visibility 0s .45s}
-body.work .veil{opacity:1;visibility:visible;transition:opacity .45s}
-.rail{transition:opacity .35s;position:fixed;z-index:9;left:var(--m);right:0;bottom:var(--m);display:flex;align-items:flex-end;align-items:safe flex-end;gap:2px;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x proximity;scrollbar-width:none;padding-right:var(--m)}
-.rail::-webkit-scrollbar{display:none}
-body.work .rail{opacity:0;pointer-events:none}
-.col{flex:none;width:clamp(148px,15vw,214px);display:flex;flex-direction:column;gap:2px;scroll-snap-align:start}
-.tab:focus-visible{outline:2px solid #fff;outline-offset:-2px}
-.tab{position:relative;display:block;width:100%;height:56px;padding:9px 12px 0;border:0;text-align:left;cursor:pointer;transition:background .25s}
-.tab:hover{background:var(--glass-h)}
-.tab[aria-current=true]{background:var(--glass-on)}
-.tab b{display:block;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tab span{display:block;opacity:.68;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tab i{position:absolute;left:0;right:0;bottom:0;height:2px;background:#fff;transform:scaleX(0);transform-origin:left}
-@media (max-width:600px){:root{--m:8px}.col{width:clamp(132px,40vw,160px)}.tab{height:52px;padding-top:8px}}
-</style>
-<div class="veil" id="veil"></div>
-<nav class="rail" id="rail" aria-label="Projects"></nav>
-
-<style>
-.wk{position:fixed;inset:0;z-index:9;overflow-y:auto;overscroll-behavior:contain;padding:calc(var(--m) + 54px + clamp(24px,4vh,44px)) 0 48px var(--m);opacity:0;visibility:hidden;transition:opacity .4s,visibility 0s .4s}
-body.work .wk{opacity:1;visibility:visible;transition:opacity .4s}
-.row{margin-bottom:clamp(28px,4vh,44px)}
-body.work .row{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:calc(var(--d) * 60ms)}
-@keyframes rise{from{opacity:0;transform:translateY(22px)}}
-.strip{display:flex;gap:2px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding-right:var(--m);scroll-behavior:smooth}
+.work{padding:clamp(64px,10vw,140px) 0 clamp(24px,4vw,48px)}
+.proj{margin-bottom:clamp(72px,10vw,140px)}
+.ph-head{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px 32px;padding:0 var(--g);margin-bottom:clamp(16px,2vw,28px)}
+.ph-head h2{margin:0;font-size:clamp(34px,6.2vw,96px);text-transform:uppercase;text-wrap:balance}
+.ph-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 20px;color:rgba(255,255,255,.68);font-size:15px}
+.rn{white-space:nowrap;font-variant-numeric:tabular-nums;color:rgba(255,255,255,.5)}
+.pv{position:relative;display:block;width:100%;aspect-ratio:16/9;max-height:92svh;overflow:hidden;background:#111;border:0;padding:0}
+.pv .ph{display:none}
+.pv:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+@media (max-aspect-ratio:4/5){.pv.hasph{aspect-ratio:9/16;max-height:none}.pv.hasph .main{display:none}.pv.hasph .ph{display:block}}
+.strip{display:flex;gap:2px;margin-top:2px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;scroll-behavior:smooth}
 .strip::-webkit-scrollbar{display:none}
 .th{position:relative;flex:none;height:clamp(108px,17vh,200px);aspect-ratio:16/9;overflow:hidden;border:0;padding:0;background:#222;cursor:zoom-in;scroll-snap-align:start}
 .th.tv{aspect-ratio:9/16}
-.th .frame,.th img,.th video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background-size:cover;background-position:center;transition:filter .3s}
-.th:hover .frame,.th:hover img,.th:hover video{filter:brightness(1.1)}
+.th img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:filter .3s}
+.th:hover img{filter:brightness(1.12)}
 .th:focus-visible{outline:2px solid #fff;outline-offset:-2px}
 .pl{position:absolute;left:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center}
 .pl::before{content:"";margin-left:3px;border-left:10px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}
-.rc{display:flex;align-items:center;gap:12px;padding:10px var(--m) 0 0}
-.rt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;background:none;border:0;padding:0;cursor:pointer;text-align:left;min-height:44px}
-.rt b{font-size:clamp(20px,2vw,26px)}
-.rt span{opacity:.68}
-.rt:hover b{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px}
-.rt:focus-visible{outline:2px solid #fff;outline-offset:4px}
-.rn{margin-left:auto;opacity:.55;white-space:nowrap;font-variant-numeric:tabular-nums}
 .ra{display:flex;gap:4px}
 .ra button{width:40px;height:40px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:transparent;cursor:pointer;transition:background .2s,border-color .2s}
 .ra button:hover{background:rgba(255,255,255,.14);border-color:#fff}
 .ra button:disabled{opacity:.25;cursor:default;background:transparent;border-color:rgba(255,255,255,.3)}
 @media (hover:none){.ra{display:none}}
-@media (max-width:600px){.th{height:clamp(96px,26vw,132px)}.rn{display:none}.rt{flex-direction:column;align-items:flex-start;gap:0}}
+@media (max-width:600px){.th{height:clamp(96px,26vw,132px)}}
 </style>
-<section class="wk" id="wk" aria-label="Work index"></section>
+<main class="work" id="work" aria-label="Work"><div id="projects"></div></main>
 
 <style>
-.pan{position:fixed;z-index:12;top:var(--m);left:var(--m);width:min(452px,calc(100% - 2 * var(--m)));display:flex;flex-direction:column;max-height:calc(100% - 2 * var(--m) - 66px)}
+.foot{padding:clamp(56px,9vw,120px) var(--g) 28px;border-top:1px solid var(--line)}
+.go{display:inline-flex;align-items:center;gap:.3em;background:none;border:0;padding:0;cursor:pointer;font-size:clamp(40px,8vw,120px);text-align:left}
+.go i{font-style:normal;display:inline-block;transition:transform .3s}
+.go:hover i,.go:focus-visible i{transform:translate(8px,-8px)}
+.go:focus-visible{outline:2px solid #fff;outline-offset:6px}
+.fl{display:flex;flex-wrap:wrap;gap:10px 36px;margin-top:28px;font-size:17px}
+.fl a{text-decoration:none;border-bottom:1px solid rgba(255,255,255,.35)}
+.fl a:hover{border-color:#fff}
+.fb{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;margin-top:clamp(48px,7vw,96px);color:rgba(255,255,255,.5);font-size:13px}
+.fb a{text-decoration:none}
+</style>
+<footer class="foot">
+  <button type="button" class="go xb" id="goStart">Start a project <i aria-hidden="true">↗</i></button>
+  <div class="fl"><a href="mailto:info@saidprojects.com">info@saidprojects.com</a><a href="https://www.instagram.com/_saidprojects/" rel="noopener">Instagram @_saidprojects</a></div>
+  <div class="fb"><span>© <span id="yr">2026</span> Said Projects</span><a href="#hero" id="toTop">Back to top ↑</a></div>
+</footer>
+
+<style>
+.pan{position:fixed;z-index:12;top:var(--m);left:var(--m);width:min(452px,calc(100% - 2 * var(--m)));display:flex;flex-direction:column;max-height:calc(100% - 2 * var(--m))}
 .bar{flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;height:54px;padding:0 8px 0 16px}
 .bar a{display:block;height:26px}
 .bar img{display:block;height:100%;width:auto}
@@ -118,7 +112,7 @@ body.work .row{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:
 .info{display:grid;grid-template-rows:0fr;transition:grid-template-rows .55s cubic-bezier(.2,.7,.2,1);min-height:0}
 body.info .info{grid-template-rows:1fr}
 .info>div{overflow:hidden;min-height:0}
-.in{overflow-y:auto;max-height:calc(100svh - 2 * var(--m) - 66px - 54px);padding:4px 16px 22px;border-top:1px solid var(--line);scrollbar-width:thin}
+.in{overflow-y:auto;max-height:calc(100svh - 2 * var(--m) - 54px);padding:4px 16px 22px;border-top:1px solid var(--line);scrollbar-width:thin}
 .stmt{margin:18px 0 20px}
 .stmt span{display:flex;flex-wrap:wrap;align-items:baseline;gap:0 .3em}
 .stmt .l2{justify-content:flex-end}
@@ -213,103 +207,77 @@ body.info .info{grid-template-rows:1fr}
 /* ---- Your work lives here ----
    Each project: t title, m short description, k "film" or "photo", media: a list of files in /media.
    A film is {video:"full film.mp4", loop:"short silent loop.mp4", poster:"still.jpg"}: the loop plays on the
-   home screen, the full film (with sound) plays in the viewer. A photo is {src:"photo.jpg"}. dur sets how long a project stays on the home screen, in ms (default 8000). Add vert:1 to anything shot vertically (9:16).
-   phone:{loop,poster} gives a vertical version for the home screen on phones; layout:"tri" shows three vertical clips side by side. */
+   page, the full film (with sound) plays in the viewer. A photo is {src:"photo.jpg"}. Add vert:1 to anything shot vertically (9:16).
+   phone:{loop,poster} gives a vertical preview for phones. The project marked reel:1 fills the first screen. */
 const P=[
  {t:"Showreel 2026",m:"Film and photography",k:"film",reel:1,bg:"#111",dur:20300,media:[{video:"media/reel/showreel.mp4",loop:"media/reel/showreel.mp4",poster:"media/reel/showreel.jpg"}]},
  {t:"The Goodwash Company",m:"Brand film and social reels",k:"film",bg:"#111",dur:11400,phone:{loop:"media/goodwash/preview-vertical.mp4",poster:"media/goodwash/vertical.jpg"},media:[{video:"media/goodwash/film.mp4",loop:"media/goodwash/preview.mp4",poster:"media/goodwash/loop.jpg"},{video:"media/goodwash/vertical.mp4",loop:"media/goodwash/vertical-loop.mp4",poster:"media/goodwash/vertical.jpg",vert:1},{video:"media/goodwash-social/07.mp4",loop:"media/goodwash-social/07-loop.mp4",poster:"media/goodwash-social/07.jpg",vert:1},{video:"media/goodwash-social/05.mp4",loop:"media/goodwash-social/05-loop.mp4",poster:"media/goodwash-social/05.jpg",vert:1},{video:"media/goodwash-social/04.mp4",loop:"media/goodwash-social/04-loop.mp4",poster:"media/goodwash-social/04.jpg",vert:1},{video:"media/goodwash-social/06.mp4",loop:"media/goodwash-social/06-loop.mp4",poster:"media/goodwash-social/06.jpg",vert:1},{video:"media/goodwash-social/03.mp4",loop:"media/goodwash-social/03-loop.mp4",poster:"media/goodwash-social/03.jpg",vert:1},{video:"media/goodwash-social/02.mp4",loop:"media/goodwash-social/02-loop.mp4",poster:"media/goodwash-social/02.jpg",vert:1}]},
  {t:"The Amalgam Collection",m:"Ferrari 250 TR",k:"film",bg:"#111",media:[{video:"media/ferrari/film.mp4",loop:"media/ferrari/loop.mp4",poster:"media/ferrari/loop.jpg"}]}
 ];
 const LOGO=document.querySelector(".bar img").src;
-const VAR=[{s:1,o:"50% 50%"},{s:1.7,o:"28% 68%"},{s:2.2,o:"72% 38%"},{s:1.4,o:"82% 78%"},{s:2.6,o:"42% 48%"},{s:1.9,o:"16% 24%"},{s:1.25,o:"60% 20%"},{s:3,o:"55% 60%"},{s:1.55,o:"10% 90%"},{s:2.1,o:"90% 15%"}];
-const DUR=8000;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const body=document.body,stage=$("stage"),rail=$("rail"),lb=$("lb"),lbMedia=$("lbMedia"),cEl=$("cur");
+const body=document.body,lb=$("lb"),lbMedia=$("lbMedia"),cEl=$("cur"),hero=$("hero"),hl=$("hl");
 const still=matchMedia("(prefers-reduced-motion:reduce)").matches;
 const fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
+$("yr").textContent=new Date().getFullYear();
+$("hlImg").src=LOGO;
 
-/* every project as a list of frames: real media if given, otherwise sample crops of its frame */
-const framesOf=p=>p.media&&p.media.length?p.media:Array.from({length:p.n||1},(_,i)=>({bg:p.bg,v:VAR[i%VAR.length]}));
-const frameHTML=(f,full)=>{
-  if(f.video){
-    if(!full&&f.poster)return '<img src="'+esc(f.poster)+'" alt="" loading="lazy"><span class="pl" aria-hidden="true"></span>';
-    return '<video muted loop playsinline preload="metadata"'+(f.poster?' poster="'+esc(f.poster)+'"':'')+' src="'+esc(f.loop||f.video)+'"></video>';
-  }
-  if(f.src)return '<img src="'+esc(f.src)+'" alt=""'+(full?'':' loading="lazy"')+'>';
-  const v=f.v||VAR[0];
-  return '<div class="frame" style="background:'+esc(f.bg)+';transform:scale('+v.s+');transform-origin:'+v.o+'"></div>';
-};
+const framesOf=p=>p.media||[];
+const vid=(src,poster,cls)=>'<video class="'+(cls||"")+'" data-auto muted loop playsinline preload="metadata"'+(poster?' poster="'+esc(poster)+'"':'')+' src="'+esc(src)+'"></video>';
+const thumb=f=>f.video?'<img src="'+esc(f.poster||"")+'" alt="" loading="lazy"><span class="pl" aria-hidden="true"></span>':'<img src="'+esc(f.src)+'" alt="" loading="lazy">';
+const count=fr=>fr.length+(fr.every(f=>f.video)?(fr.length===1?" film":" films"):(fr.length===1?" item":" items"));
 
-/* slides */
-const slideMedia=p=>{const fr=framesOf(p);
-  if(p.layout==="tri")return '<div class="media tri"'+(p.bgimg?' style="background-image:url(\''+esc(p.bgimg)+'\')"':'')+'>'+fr.filter(f=>f.vert).slice(0,3).map(f=>'<div class="vc">'+frameHTML(f,true)+'</div>').join("")+'</div>';
-  if(fr[0].vert)return '<div class="media solo"'+(p.bgimg?' style="background-image:url(\''+esc(p.bgimg)+'\')"':'')+'><div class="vc">'+frameHTML(fr[0],true)+'</div></div>';
-  return '<div class="media main">'+frameHTML(fr[0],true)+'</div>'+(p.phone?'<div class="media ph">'+frameHTML({video:p.phone.loop,poster:p.phone.poster},true)+'</div>':'');
-};
-stage.innerHTML=P.map((p,i)=>'<section class="slide'+(p.phone?' hasph':'')+'" data-k="'+esc(p.k)+'" aria-hidden="true">'+slideMedia(p)+'<div class="shade"></div>'+(p.reel?'<div class="hl"><img src="'+LOGO+'" alt=""></div>':'<h2 class="ttl xb">'+esc(p.t)+'</h2>')+'<div class="grain"></div></section>').join("");
-const slides=[...stage.children];
+/* showreel: first screen */
+const RI=Math.max(0,P.findIndex(p=>p.reel));
+{const r=framesOf(P[RI])[0];$("heroMedia").innerHTML=vid(r.loop||r.video,r.poster);}
 
-/* rail: one tab per project */
-rail.innerHTML=P.map((p,i)=>'<div class="col"><button type="button" class="tab glass" data-i="'+i+'" aria-current="false"><b>'+esc(p.t)+'</b><span>'+esc(p.m)+'</span><i></i></button></div>').join("");
-/* work: each project as a film strip of its frames */
-const wk=$("wk");
-wk.innerHTML=P.map((p,i)=>{const fr=framesOf(p);return '<div class="row" style="--d:'+i+'"><div class="strip">'+fr.map((f,j)=>'<button type="button" class="th'+(f.vert?' tv':'')+'" data-i="'+i+'" data-f="'+j+'" aria-label="'+esc(p.t)+', frame '+(j+1)+'">'+frameHTML(f,false)+'</button>').join("")+'</div><div class="rc"><button type="button" class="rt" data-i="'+i+'"><b class="xb">'+esc(p.t)+'</b><span>'+esc(p.m)+'</span></button><span class="rn">'+fr.length+(fr.every(f=>f.video)?(fr.length===1?' film':' films'):(fr.length===1?' item':' items'))+'</span><div class="ra"><button type="button" data-d="-1" aria-label="Scroll '+esc(p.t)+' back">←</button><button type="button" data-d="1" aria-label="Scroll '+esc(p.t)+' forward">→</button></div></div></div>'}).join("");
-const syncArrows=()=>{for(const r of wk.querySelectorAll(".row")){const st=r.querySelector(".strip"),b=r.querySelectorAll(".ra button");b[0].disabled=st.scrollLeft<4;b[1].disabled=st.scrollLeft+st.clientWidth>=st.scrollWidth-4;r.querySelector(".ra").style.visibility=b[0].disabled&&b[1].disabled?"hidden":""}};
-wk.querySelectorAll(".strip").forEach(st=>st.addEventListener("scroll",syncArrows,{passive:true}));
-addEventListener("resize",syncArrows);
-wk.addEventListener("click",e=>{
-  const th=e.target.closest(".th");if(th){openLb(+th.dataset.i,+th.dataset.f);return}
-  const ar=e.target.closest(".ra button");if(ar){const st=ar.closest(".row").querySelector(".strip");st.scrollBy({left:+ar.dataset.d*st.clientWidth*.8});return}
-  const rt=e.target.closest(".rt");if(rt){setWork(false);go(+rt.dataset.i);return}
-  if(e.target===wk)setWork(false);
-});
-const tabs=[...rail.querySelectorAll(".tab")];
+/* projects, one after another down the page */
+$("projects").innerHTML=P.map((p,i)=>{if(i===RI)return "";const fr=framesOf(p),f0=fr[0];if(!f0)return "";
+  return '<article class="proj" id="p'+i+'"><div class="ph-head"><h2 class="xb">'+esc(p.t)+'</h2><div class="ph-meta"><span>'+esc(p.m)+'</span><span class="rn">'+count(fr)+'</span>'+(fr.length>1?'<div class="ra"><button type="button" data-d="-1" aria-label="Scroll '+esc(p.t)+' back">←</button><button type="button" data-d="1" aria-label="Scroll '+esc(p.t)+' forward">→</button></div>':'')+'</div></div>'
+   +'<button type="button" class="pv'+(p.phone?' hasph':'')+'" data-i="'+i+'" data-f="0" aria-label="Play '+esc(p.t)+'">'+vid(f0.loop||f0.video,f0.poster,"main")+(p.phone?vid(p.phone.loop,p.phone.poster,"ph"):"")+'<span class="shade"></span></button>'
+   +(fr.length>1?'<div class="strip">'+fr.map((f,j)=>'<button type="button" class="th'+(f.vert?' tv':'')+'" data-i="'+i+'" data-f="'+j+'" aria-label="'+esc(p.t)+', film '+(j+1)+'">'+thumb(f)+'</button>').join("")+'</div>':'')
+   +'</article>'}).join("");
 
-/* fit each big title to the screen width on one line */
-const fit=()=>{const W=innerWidth;for(const t of stage.querySelectorAll(".ttl")){t.style.fontSize="100px";const w=t.scrollWidth||1;t.style.fontSize=Math.min(W*.16,230,100*(W*.9)/w).toFixed(1)+"px"}};
-fit();addEventListener("resize",fit);
-if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+/* film strips: arrows */
+const syncArrows=()=>{for(const a of document.querySelectorAll(".proj")){const st=a.querySelector(".strip"),b=a.querySelectorAll(".ra button");if(!st||b.length<2)continue;b[0].disabled=st.scrollLeft<4;b[1].disabled=st.scrollLeft+st.clientWidth>=st.scrollWidth-4;a.querySelector(".ra").style.visibility=b[0].disabled&&b[1].disabled?"hidden":""}};
+document.querySelectorAll(".strip").forEach(st=>st.addEventListener("scroll",syncArrows,{passive:true}));
+addEventListener("resize",syncArrows);syncArrows();
 
-/* slideshow */
-let cur=-1,elapsed=0,last=performance.now();
-const paused=()=>still||body.classList.contains("work")||body.classList.contains("info")||lb.classList.contains("open")||document.hidden;
-const playIn=(s,on,restart)=>s.querySelectorAll("video").forEach(v=>{v.muted=true;if(on&&v.offsetParent){if(restart){try{v.currentTime=0}catch(e){}}v.play().catch(()=>{})}else v.pause()});
-addEventListener("resize",()=>{if(cur>=0)playIn(slides[cur],true)});
-const go=i=>{
-  const n=(i+P.length)%P.length;if(n===cur)return;
-  slides.forEach((s,k)=>{const on=k===n;s.classList.toggle("on",on);s.setAttribute("aria-hidden",!on);playIn(s,on,on)});
-  tabs.forEach((t,k)=>{t.setAttribute("aria-current",k===n);t.querySelector("i").style.transform="scaleX(0)"});
-  cur=n;elapsed=0;
-  if(!body.classList.contains("work")){const t=tabs[n],r=t.getBoundingClientRect();if(r.left<0||r.right>innerWidth)rail.scrollTo({left:t.parentElement.offsetLeft-12,behavior:still?"auto":"smooth"})}
-};
-const tick=now=>{const dt=now-last;last=now;
-  if(!paused()){const D=P[cur].dur||DUR;elapsed+=dt;tabs[cur].querySelector("i").style.transform="scaleX("+Math.min(1,elapsed/D).toFixed(4)+")";if(elapsed>=D)go(cur+1)}
-  requestAnimationFrame(tick)};
-go(0);requestAnimationFrame(tick);
+/* videos play only while on screen */
+const autos=[...document.querySelectorAll("video[data-auto]")],seen=new Map();
+const syncPlay=()=>autos.forEach(v=>{const on=seen.get(v)&&v.offsetParent!==null&&!lb.classList.contains("open")&&!document.hidden;if(on)v.play().catch(()=>{});else v.pause()});
+const io=new IntersectionObserver(es=>{es.forEach(e=>seen.set(e.target,e.isIntersecting&&e.intersectionRatio>=.2));syncPlay()},{threshold:[0,.2,.5]});
+autos.forEach(v=>{v.muted=true;io.observe(v)});
+document.addEventListener("visibilitychange",syncPlay);addEventListener("resize",syncPlay);
+
+/* floating logo fades and lifts away as you scroll */
+let ticking=false;
+const onScroll=()=>{ticking=false;const p=Math.min(1,Math.max(0,scrollY/(hero.offsetHeight*.42)));
+  hl.style.opacity=(.85*(1-p)).toFixed(3);
+  if(!still)hl.style.transform="translate(-50%,calc(-50% - "+(p*90).toFixed(1)+"px)) scale("+(1-p*.15).toFixed(3)+")"};
+addEventListener("scroll",()=>{if(!ticking){ticking=true;requestAnimationFrame(onScroll)}},{passive:true});
+onScroll();
 
 /* panel: Work and Info */
-const setWork=on=>{body.classList.toggle("work",on);$("bWork").setAttribute("aria-pressed",on);$("bWork").textContent=on?"Back":"Work";if(on){setInfo(false);wk.scrollTop=0;requestAnimationFrame(syncArrows)}cEl.classList.remove("on")};
-const setInfo=on=>{body.classList.toggle("info",on);$("bInfo").setAttribute("aria-pressed",on);if(on&&body.classList.contains("work"))setWork(false)};
-$("bWork").addEventListener("click",()=>setWork(!body.classList.contains("work")));
+const setInfo=on=>{body.classList.toggle("info",on);$("bInfo").setAttribute("aria-pressed",on)};
 $("bInfo").addEventListener("click",()=>setInfo(!body.classList.contains("info")));
-$("home").addEventListener("click",e=>{e.preventDefault();setWork(false);setInfo(false);go(0)});
-$("veil").addEventListener("click",()=>setWork(false));
-rail.addEventListener("click",e=>{
-  const tb=e.target.closest(".tab");if(tb){go(+tb.dataset.i);elapsed=0}
-});
+$("bWork").addEventListener("click",()=>{setInfo(false);$("work").scrollIntoView({behavior:still?"auto":"smooth"})});
+$("home").addEventListener("click",e=>{e.preventDefault();setInfo(false);scrollTo({top:0,behavior:still?"auto":"smooth"})});
+$("goStart").addEventListener("click",()=>{setInfo(true);setTimeout(()=>$("enq").scrollIntoView({block:"start",behavior:still?"auto":"smooth"}),450)});
 
-/* stage: click to view, cursor label, swipe */
-stage.addEventListener("click",()=>{if(body.classList.contains("info")){setInfo(false);return}openLb(cur,0)});
+/* clicks: showreel, project previews, film strips */
+const infoOpen=()=>{if(body.classList.contains("info")){setInfo(false);return true}return false};
+hero.addEventListener("click",()=>{if(!infoOpen())openLb(RI,0)});
+$("projects").addEventListener("click",e=>{
+  const ar=e.target.closest(".ra button");if(ar){const st=ar.closest(".proj").querySelector(".strip");st.scrollBy({left:+ar.dataset.d*st.clientWidth*.8});return}
+  const b=e.target.closest(".pv,.th");if(b&&!infoOpen())openLb(+b.dataset.i,+b.dataset.f);
+});
 if(fine){
   addEventListener("mousemove",e=>{cEl.style.transform="translate("+e.clientX+"px,"+e.clientY+"px)";
-    const over=e.target===stage||stage.contains(e.target);const show=over&&!body.classList.contains("info");
-    if(show)cEl.firstChild.textContent=P[cur].k==="film"?"Play":"View";cEl.classList.toggle("on",show)},{passive:true});
+    const t=e.target.closest&&e.target.closest(".hero,.pv");cEl.classList.toggle("on",!!t&&!body.classList.contains("info")&&!lb.classList.contains("open"))},{passive:true});
   document.addEventListener("mouseleave",()=>cEl.classList.remove("on"));
 }
-let sx=null;
-stage.addEventListener("touchstart",e=>{sx=e.touches[0].clientX},{passive:true});
-stage.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouches[0].clientX-sx;if(Math.abs(dx)>50){go(cur+(dx<0?1:-1));e.preventDefault()}sx=null});
 
 /* viewer */
 let vp=0,vf=0,lastFocus=null;
@@ -317,11 +285,11 @@ const showItem=()=>{const p=P[vp],fr=framesOf(p),f=fr[vf];
   lbMedia.className="lb-media"+(f.vert?" vert":"");
   if(f.video)lbMedia.innerHTML='<video controls autoplay playsinline'+''+(f.poster?' poster="'+esc(f.poster)+'"':'')+' src="'+esc(f.video)+'"></video>';
   else if(f.src)lbMedia.innerHTML='<img src="'+esc(f.src)+'" alt="'+esc(p.t)+'">';
-  else lbMedia.innerHTML=frameHTML(f,true)+(p.reel?'<div class="msg">Your showreel plays here</div>':'<div class="msg">'+(p.k==="film"?"Your film plays here":"Your photograph shows here")+'</div>');
+  else lbMedia.innerHTML="";
   $("lbTitle").textContent=p.t;$("lbMeta").textContent=p.m;$("lbCount").textContent=fr.length>1?(vf+1)+" / "+fr.length:"";
   $("lbPrev").hidden=$("lbNext").hidden=fr.length<2};
-const openLb=(i,f)=>{lastFocus=document.activeElement;vp=i;vf=f;showItem();lb.classList.add("open");cEl.classList.remove("on");$("lbClose").focus()};
-const closeLb=()=>{lb.classList.remove("open");lbMedia.innerHTML="";if(lastFocus&&lastFocus.focus)lastFocus.focus()};
+const openLb=(i,f)=>{lastFocus=document.activeElement;vp=i;vf=f;showItem();lb.classList.add("open");cEl.classList.remove("on");syncPlay();$("lbClose").focus()};
+const closeLb=()=>{lb.classList.remove("open");lbMedia.innerHTML="";syncPlay();if(lastFocus&&lastFocus.focus)lastFocus.focus()};
 const step=d=>{const n=framesOf(P[vp]).length;vf=(vf+d+n)%n;showItem()};
 $("lbClose").addEventListener("click",closeLb);
 $("lbPrev").addEventListener("click",()=>step(-1));
@@ -334,8 +302,7 @@ lb.addEventListener("touchend",e=>{if(tx===null)return;const dx=e.changedTouches
 document.addEventListener("keydown",e=>{
   const tag=(e.target.tagName||"").toLowerCase();if(tag==="input"||tag==="textarea")return;
   if(lb.classList.contains("open")){if(e.key==="Escape")closeLb();else if(e.key==="ArrowRight")step(1);else if(e.key==="ArrowLeft")step(-1);return}
-  if(e.key==="Escape"){setWork(false);setInfo(false)}
-  else if(!body.classList.contains("work")&&!body.classList.contains("info")){if(e.key==="ArrowRight")go(cur+1);else if(e.key==="ArrowLeft")go(cur-1)}
+  if(e.key==="Escape")setInfo(false);
 });
 
 /* enquiry: chips toggle, submit opens the visitor's email app with the brief filled in */
