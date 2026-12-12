@@ -227,6 +227,7 @@ body.mo-open{overflow:hidden}
 <style>
 .lb{position:fixed;inset:0;z-index:50;background:#070707;display:none;grid-template-rows:auto minmax(0,1fr) auto}
 .lb.open{display:grid}
+.lb:focus{outline:none}
 .lb-bar{display:flex;justify-content:space-between;align-items:center;gap:16px;padding:8px max(16px,3vw)}
 .lb-bar span{opacity:.65;font-variant-numeric:tabular-nums}
 .lb button{background:none;border:0;cursor:pointer;min-width:44px;min-height:44px}
@@ -235,6 +236,24 @@ body.mo-open{overflow:hidden}
 .lb-media{position:relative;width:min(100%,calc((100svh - 150px) * 16 / 9));aspect-ratio:16/9;max-height:100%;overflow:hidden;background:#111}
 .lb-media.vert{aspect-ratio:9/16;width:auto;height:100%;max-width:100%}
 .lb-media .frame,.lb-media img,.lb-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background-size:cover;background-position:center}
+.lb [hidden]{display:none!important}
+.vc-tap{position:absolute;inset:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.vc-big{position:absolute;left:50%;top:50%;width:76px;height:76px;margin:-38px 0 0 -38px;border-radius:50%;background:rgba(0,0,0,.42);display:grid;place-items:center;opacity:0;transform:scale(.88);transition:opacity .22s,transform .22s;pointer-events:none}
+.vc-big.on{opacity:1;transform:none}
+.vc-big svg{width:30px;height:30px}
+.vc-bar{position:absolute;left:0;right:0;bottom:0;display:flex;align-items:center;gap:10px;padding:34px 12px 8px;background:linear-gradient(0deg,rgba(0,0,0,.6),rgba(0,0,0,0));opacity:0;transform:translateY(6px);transition:opacity .2s,transform .2s;pointer-events:none}
+.lb-media.ui .vc-bar{opacity:1;transform:none;pointer-events:auto}
+.vc-bar button{flex:none;width:40px;height:40px;display:grid;place-items:center;background:none;border:0;cursor:pointer;color:#fff;padding:0}
+.vc-bar button:focus-visible{outline:1.5px solid #fff}
+.vc-bar svg{width:20px;height:20px}
+.vc-t{font-size:12px;font-variant-numeric:tabular-nums;opacity:.85;white-space:nowrap}
+.vc-rail{position:relative;flex:1;height:28px;cursor:pointer;touch-action:none}
+.vc-rail::before{content:"";position:absolute;left:0;right:0;top:13px;height:2px;background:rgba(255,255,255,.3)}
+.vc-rail i{position:absolute;left:0;top:13px;height:2px;width:0;background:#fff}
+.vc-rail b{position:absolute;top:8px;left:0;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:#fff}
+.vc-line{position:absolute;left:0;right:0;bottom:0;height:2px;background:rgba(255,255,255,.14);pointer-events:none;transition:opacity .2s}
+.vc-line i{display:block;height:100%;width:0;background:rgba(255,255,255,.75)}
+.lb-media.ui .vc-line{opacity:0}
 .lb-media .msg{position:absolute;inset:0;display:grid;place-items:center;text-shadow:0 1px 8px rgba(0,0,0,.6)}
 .lb .prev,.lb .next{position:absolute;top:50%;transform:translateY(-50%);font-size:30px;display:grid;place-items:center}
 .lbx{display:inline-flex;align-items:center;gap:8px;font-size:15px}
@@ -244,7 +263,7 @@ body.mo-open{overflow:hidden}
 .lb-cap span{opacity:.65}
 @media (max-width:600px){.lb-stage{padding:0 8px}.lb .prev,.lb .next{top:auto;bottom:-50px;transform:none}.lb .prev{left:8px}.lb .next{right:8px}.lb-cap{padding:12px 60px 62px}}
 </style>
-<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Viewer">
+<div class="lb" id="lb" role="dialog" aria-modal="true" aria-label="Viewer" tabindex="-1">
   <div class="lb-bar"><span id="lbCount"></span><button type="button" id="lbClose" class="lbx">Close <svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"/></svg></button></div>
   <div class="lb-stage">
     <button type="button" class="prev" id="lbPrev" aria-label="Previous"><svg viewBox="0 0 24 24" width="1em" height="1em" aria-hidden="true" focusable="false"><path d="M19 12H5M11 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="square"/></svg></button>
@@ -343,15 +362,54 @@ if(fine){
 
 /* viewer */
 let vp=0,vf=0,lastFocus=null;
+/* film player: clean picture, controls only appear when you tap or click */
+const IC={play:'<path d="M8 5v14l11-7z" fill="currentColor"/>',pause:'<path d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" fill="currentColor"/>',
+  snd:'<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 8.5a5 5 0 0 1 0 7M18.5 6a8.5 8.5 0 0 1 0 12" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  mute:'<path d="M4 9h4l5-4v14l-5-4H4z" fill="currentColor"/><path d="M16 9l6 6M22 9l-6 6" fill="none" stroke="currentColor" stroke-width="1.6"/>',
+  fs:'<path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5" fill="none" stroke="currentColor" stroke-width="1.6"/>'};
+const svg=d=>'<svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">'+d+'</svg>';
+let uiT=0,bigT=0;
+const tfmt=t=>{t=Math.max(0,Math.floor(t||0));return Math.floor(t/60)+":"+String(t%60).padStart(2,"0")};
+const mountPlayer=f=>{
+  clearTimeout(uiT);clearTimeout(bigT);
+  lbMedia.innerHTML='<video playsinline preload="auto"'+(f.poster?' poster="'+esc(f.poster)+'"':'')+' src="'+esc(f.video)+'"></video>'
+   +'<div class="vc-tap"></div><div class="vc-big" aria-hidden="true"></div>'
+   +'<div class="vc-bar"><button type="button" class="vc-pp" aria-label="Pause">'+svg(IC.pause)+'</button><span class="vc-t"><span class="vc-c">0:00</span> / <span class="vc-d">0:00</span></span>'
+   +'<div class="vc-rail" role="slider" aria-label="Seek" tabindex="0"><i></i><b></b></div>'
+   +'<button type="button" class="vc-snd" aria-label="Mute">'+svg(IC.snd)+'</button><button type="button" class="vc-fs" aria-label="Full screen">'+svg(IC.fs)+'</button></div>'
+   +'<div class="vc-line"><i></i></div>';
+  const v=lbMedia.querySelector("video"),q=c=>lbMedia.querySelector(c),big=q(".vc-big"),rail=q(".vc-rail");
+  const showUI=ms=>{lbMedia.classList.add("ui");clearTimeout(uiT);if(!v.paused)uiT=setTimeout(()=>lbMedia.classList.remove("ui"),ms||1500)};
+  const flash=()=>{big.innerHTML=svg(v.paused?IC.pause:IC.play);big.classList.add("on");clearTimeout(bigT);bigT=setTimeout(()=>big.classList.remove("on"),450)};
+  const toggle=()=>{if(v.paused)v.play().catch(()=>{});else v.pause();flash()};
+  const sync=()=>{const pp=q(".vc-pp");pp.innerHTML=svg(v.paused?IC.play:IC.pause);pp.setAttribute("aria-label",v.paused?"Play":"Pause");
+    const sb=q(".vc-snd");sb.innerHTML=svg(v.muted?IC.mute:IC.snd);sb.setAttribute("aria-label",v.muted?"Unmute":"Mute");
+    if(v.paused){clearTimeout(uiT);lbMedia.classList.add("ui")}};
+  const prog=()=>{const p=v.duration?v.currentTime/v.duration*100:0;q(".vc-rail i").style.width=p+"%";q(".vc-rail b").style.left=p+"%";q(".vc-line i").style.width=p+"%";q(".vc-c").textContent=tfmt(v.currentTime);rail.setAttribute("aria-valuenow",Math.round(p))};
+  v.addEventListener("loadedmetadata",()=>{q(".vc-d").textContent=tfmt(v.duration)});
+  v.addEventListener("timeupdate",prog);
+  ["play","pause","volumechange","ended"].forEach(ev=>v.addEventListener(ev,sync));
+  q(".vc-tap").addEventListener("pointerup",e=>{if(e.pointerType==="mouse"){toggle();showUI()}else if(!lbMedia.classList.contains("ui"))showUI(2200);else{toggle();showUI(2200)}});
+  q(".vc-pp").addEventListener("click",()=>{toggle();showUI()});
+  q(".vc-snd").addEventListener("click",()=>{v.muted=!v.muted;showUI()});
+  q(".vc-fs").addEventListener("click",()=>{if(v.webkitEnterFullscreen&&!document.fullscreenEnabled){v.webkitEnterFullscreen()}else if(document.fullscreenElement){document.exitFullscreen().catch(()=>{})}else{(lbMedia.requestFullscreen?lbMedia.requestFullscreen():Promise.reject()).catch(()=>{try{v.webkitEnterFullscreen()}catch(e){}})}showUI()});
+  const seek=e=>{const r=rail.getBoundingClientRect();const x=Math.min(1,Math.max(0,(e.clientX-r.left)/r.width));if(v.duration)v.currentTime=x*v.duration;prog();showUI(2200)};
+  rail.addEventListener("pointerdown",e=>{rail.setPointerCapture(e.pointerId);seek(e);const mv=ev=>seek(ev),up=()=>{rail.removeEventListener("pointermove",mv);rail.removeEventListener("pointerup",up)};rail.addEventListener("pointermove",mv);rail.addEventListener("pointerup",up)});
+  rail.addEventListener("keydown",e=>{if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.stopPropagation();v.currentTime=Math.max(0,Math.min(v.duration||0,v.currentTime+(e.key==="ArrowRight"?5:-5)));showUI()}});
+  lbMedia.addEventListener("mousemove",()=>{if(!v.paused)showUI()},{passive:true});
+  v.play().catch(()=>{v.muted=true;v.play().catch(()=>{});sync()});
+  sync();
+};
+lbMedia.toggleVideo=()=>{const v=lbMedia.querySelector("video");if(v){if(v.paused)v.play().catch(()=>{});else v.pause()}};
 const showItem=()=>{const p=P[vp],fr=framesOf(p),f=fr[vf];
   lbMedia.className="lb-media"+(f.vert?" vert":"");
-  if(f.video)lbMedia.innerHTML='<video controls autoplay playsinline'+''+(f.poster?' poster="'+esc(f.poster)+'"':'')+' src="'+esc(f.video)+'"></video>';
+  if(f.video)mountPlayer(f);
   else if(f.src)lbMedia.innerHTML='<img src="'+esc(f.src)+'" alt="'+esc(p.t)+'">';
   else lbMedia.innerHTML="";
   $("lbTitle").textContent=p.t;$("lbMeta").textContent=p.m;$("lbCount").textContent=fr.length>1?(vf+1)+" / "+fr.length:"";
   $("lbPrev").hidden=$("lbNext").hidden=fr.length<2};
-const openLb=(i,f)=>{lastFocus=document.activeElement;vp=i;vf=f;showItem();lb.classList.add("open");cEl.classList.remove("on");syncPlay();$("lbClose").focus()};
-const closeLb=()=>{lb.classList.remove("open");lbMedia.innerHTML="";syncPlay();if(lastFocus&&lastFocus.focus)lastFocus.focus()};
+const openLb=(i,f)=>{lastFocus=document.activeElement;vp=i;vf=f;showItem();lb.classList.add("open");cEl.classList.remove("on");syncPlay();lb.focus({preventScroll:true})};
+const closeLb=()=>{lb.classList.remove("open");clearTimeout(uiT);lbMedia.classList.remove("ui");lbMedia.innerHTML="";syncPlay();if(lastFocus&&lastFocus.focus)lastFocus.focus()};
 const step=d=>{const n=framesOf(P[vp]).length;vf=(vf+d+n)%n;showItem()};
 $("lbClose").addEventListener("click",closeLb);
 $("lbPrev").addEventListener("click",()=>step(-1));
@@ -365,7 +423,7 @@ mo.addEventListener("keydown",e=>{if(e.key!=="Tab")return;const f=[...mo.querySe
 /* keys */
 document.addEventListener("keydown",e=>{
   const tag=(e.target.tagName||"").toLowerCase();if(tag==="input"||tag==="textarea")return;
-  if(lb.classList.contains("open")){if(e.key==="Escape")closeLb();else if(e.key==="ArrowRight")step(1);else if(e.key==="ArrowLeft")step(-1);return}
+  if(lb.classList.contains("open")){if(e.key===" "&&tag!=="button"){e.preventDefault();lbMedia.toggleVideo()}else if(e.key==="Escape")closeLb();else if(e.key==="ArrowRight")step(1);else if(e.key==="ArrowLeft")step(-1);return}
   if(e.key==="Escape"){if(mo.classList.contains("open"))closeMo();else setInfo(false)}
 });
 
