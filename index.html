@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Said Projects</title>
-<meta name="claude:search" content="A full-screen portfolio website for a video and photography studio. Project films and photographs fill the screen and change on their own, with a row of frosted project tabs along the bottom, an Info panel with the studio statement, services and an enquiry form, and a Work index that shows each project as a sideways-scrolling film strip of its frames. Black, white and warm grey, cinematic and minimal.">
+<meta name="claude:search" content="A full-screen portfolio website for a video and photography studio. Project films and photographs fill the screen and change on their own, with a row of frosted project tabs along the bottom, an Info panel with the studio statement, services and an enquiry form, and a Work index that shows each project as a sideways-scrolling film strip of its frames. Black, white and warm grey, cinematic and minimal, with brand films playing full screen.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..900&display=swap" rel="stylesheet">
@@ -83,6 +83,8 @@ body.work .row{animation:rise .6s cubic-bezier(.2,.7,.2,1) both;animation-delay:
 .th .frame,.th img,.th video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;background-size:cover;background-position:center;transition:filter .3s}
 .th:hover .frame,.th:hover img,.th:hover video{filter:brightness(1.1)}
 .th:focus-visible{outline:2px solid #fff;outline-offset:-2px}
+.pl{position:absolute;left:10px;bottom:10px;width:34px;height:34px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center}
+.pl::before{content:"";margin-left:3px;border-left:10px solid #fff;border-top:6px solid transparent;border-bottom:6px solid transparent}
 .rc{display:flex;align-items:center;gap:12px;padding:10px var(--m) 0 0}
 .rt{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 14px;background:none;border:0;padding:0;cursor:pointer;text-align:left;min-height:44px}
 .rt b{font-size:clamp(20px,2vw,26px)}
@@ -169,7 +171,6 @@ body.info .info{grid-template-rows:1fr}
       <button type="submit" class="send">Send enquiry <span aria-hidden="true">→</span></button>
       <p class="sent" id="sent" role="status"></p>
     </form>
-    <p class="note">Frames shown are samples until your own films and photographs are added.</p>
   </div></div></div>
 </header>
 
@@ -204,25 +205,17 @@ body.info .info{grid-template-rows:1fr}
 <script>
 {
 /* ---- Your work lives here ----
-   Each project: t title, m short description, k "film" or "photo".
-   Add your files as media: [{video:"media/reel.mp4", poster:"media/reel.jpg"}, {src:"media/still-1.jpg"}, ...]
-   The first item fills the screen; all of them appear in Work and in the viewer.
-   Until media is set, the sample frame in bg is shown (n = how many sample frames). */
+   Each project: t title, m short description, k "film" or "photo", media: a list of files in /media.
+   A film is {video:"full film.mp4", loop:"short silent loop.mp4", poster:"still.jpg"}: the loop plays on the
+   home screen, the full film (with sound) plays in the viewer. A photo is {src:"photo.jpg"}. */
 const P=[
- {t:"Showreel 2026",m:"Film and photography",k:"film",reel:1,n:6,bg:"radial-gradient(60% 50% at 72% 58%,#f0b27a 0,#b7653f 22%,rgba(60,40,40,0) 60%),linear-gradient(180deg,#0e1622 0%,#2a3a52 40%,#7a6a6a 56%,#1b1515 57%,#070707 100%)"},
- {t:"Harbour House",m:"Property film",k:"film",n:9,bg:"radial-gradient(30% 40% at 70% 52%,#ffd9a0 0,rgba(255,190,120,.45) 35%,rgba(0,0,0,0) 70%),linear-gradient(180deg,#1c2838 0%,#4f6178 42%,#d6a36d 58%,#2a2420 59%,#0f0e0d 100%)"},
- {t:"Night run",m:"Automotive reel",k:"film",n:8,bg:"radial-gradient(9% 7% at 34% 64%,#ff3b3b 0,rgba(255,40,40,.35) 45%,rgba(0,0,0,0) 100%),radial-gradient(9% 7% at 46% 64%,#ff3b3b 0,rgba(255,40,40,.35) 45%,rgba(0,0,0,0) 100%),repeating-linear-gradient(90deg,rgba(255,255,255,0) 0 60px,rgba(255,220,180,.12) 60px 64px),linear-gradient(180deg,#05070b 0,#0f1d2b 55%,#1d2733 56%,#06080b 100%)"},
- {t:"Kitchen, morning light",m:"Interior photography",k:"photo",n:5,bg:"linear-gradient(115deg,rgba(255,255,255,0) 40%,rgba(255,244,222,.55) 48%,rgba(255,255,255,0) 58%),radial-gradient(circle at 78% 22%,#f6ead4 0,#cdb798 28%,#6e5e4a 62%,#2a231c 100%)"},
- {t:"Wheel study",m:"Automotive detail",k:"photo",n:6,bg:"radial-gradient(circle at 50% 52%,#0d0d0d 0 9%,#7d7d7d 10% 12%,#1c1c1c 13% 26%,#a9a9a9 27% 28%,#2b2b2b 29% 38%,#111 39% 44%,rgba(0,0,0,0) 45%),linear-gradient(160deg,#3a3d42,#0d0e10)"},
- {t:"Rolling shots",m:"Automotive reel",k:"film",n:10,bg:"repeating-linear-gradient(176deg,rgba(255,255,255,.07) 0 3px,rgba(255,255,255,0) 3px 22px),linear-gradient(100deg,#27302b,#7f8d78 50%,#d7d0bc)"},
- {t:"Living room at dusk",m:"Interior photography",k:"photo",n:6,bg:"radial-gradient(22% 30% at 24% 62%,#ffcf8a 0,rgba(255,170,90,.4) 45%,rgba(0,0,0,0) 100%),linear-gradient(90deg,#2a221c 0 55%,#1f3550 55% 88%,#2a221c 88%)"},
- {t:"Coastline",m:"Aerial film",k:"film",n:7,bg:"linear-gradient(160deg,#0d3b4f 0 45%,#2b7d8e 55%,#e6dcc2 56% 68%,#c9b58e 100%)"},
- {t:"Stairwell",m:"Architecture",k:"photo",n:4,bg:"repeating-linear-gradient(135deg,#e9e9e7 0 26px,#cfcfcc 26px 30px,#b9b9b5 30px 52px),linear-gradient(#fff,#888)"},
- {t:"Facade",m:"Property photography",k:"photo",n:5,bg:"linear-gradient(90deg,rgba(0,0,0,0) 0 18%,#f4f2ee 18% 82%,rgba(0,0,0,0) 82%) bottom/100% 58% no-repeat,repeating-linear-gradient(90deg,rgba(0,0,0,0) 0 22px,rgba(40,50,60,.25) 22px 26px) bottom/100% 58% no-repeat,linear-gradient(180deg,#5d8fc4,#b8d3ea)"}
+ {t:"Showreel 2026",m:"Film and photography",k:"film",reel:1,bg:"#111",media:[{video:"media/reel/reel.mp4",loop:"media/reel/reel.mp4",poster:"media/reel/reel.jpg"},{src:"media/goodwash/05.jpg"},{src:"media/ferrari/01.jpg"},{src:"media/goodwash/08.jpg"},{src:"media/ferrari/05.jpg"},{src:"media/goodwash/04.jpg"},{src:"media/ferrari/03.jpg"}]},
+ {t:"The Goodwash Company",m:"Brand film",k:"film",bg:"#111",media:[{video:"media/goodwash/film.mp4",loop:"media/goodwash/loop.mp4",poster:"media/goodwash/loop.jpg"},{src:"media/goodwash/01.jpg"},{src:"media/goodwash/02.jpg"},{src:"media/goodwash/03.jpg"},{src:"media/goodwash/04.jpg"},{src:"media/goodwash/05.jpg"},{src:"media/goodwash/06.jpg"},{src:"media/goodwash/07.jpg"},{src:"media/goodwash/08.jpg"}]},
+ {t:"The Amalgam Collection",m:"Ferrari 250 TR",k:"film",bg:"#111",media:[{video:"media/ferrari/film.mp4",loop:"media/ferrari/loop.mp4",poster:"media/ferrari/loop.jpg"},{src:"media/ferrari/01.jpg"},{src:"media/ferrari/02.jpg"},{src:"media/ferrari/03.jpg"},{src:"media/ferrari/04.jpg"},{src:"media/ferrari/05.jpg"},{src:"media/ferrari/06.jpg"},{src:"media/ferrari/07.jpg"},{src:"media/ferrari/08.jpg"}]}
 ];
 const LOGO=document.querySelector(".bar img").src;
 const VAR=[{s:1,o:"50% 50%"},{s:1.7,o:"28% 68%"},{s:2.2,o:"72% 38%"},{s:1.4,o:"82% 78%"},{s:2.6,o:"42% 48%"},{s:1.9,o:"16% 24%"},{s:1.25,o:"60% 20%"},{s:3,o:"55% 60%"},{s:1.55,o:"10% 90%"},{s:2.1,o:"90% 15%"}];
-const DUR=6500;
+const DUR=8000;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const body=document.body,stage=$("stage"),rail=$("rail"),lb=$("lb"),lbMedia=$("lbMedia"),cEl=$("cur");
@@ -232,7 +225,10 @@ const fine=matchMedia("(hover:hover) and (pointer:fine)").matches;
 /* every project as a list of frames: real media if given, otherwise sample crops of its frame */
 const framesOf=p=>p.media&&p.media.length?p.media:Array.from({length:p.n||1},(_,i)=>({bg:p.bg,v:VAR[i%VAR.length]}));
 const frameHTML=(f,full)=>{
-  if(f.video)return '<video muted loop playsinline preload="metadata"'+(full?' autoplay':'')+(f.poster?' poster="'+esc(f.poster)+'"':'')+' src="'+esc(f.video)+'"></video>';
+  if(f.video){
+    if(!full&&f.poster)return '<img src="'+esc(f.poster)+'" alt="" loading="lazy"><span class="pl" aria-hidden="true"></span>';
+    return '<video muted loop playsinline preload="metadata"'+(f.poster?' poster="'+esc(f.poster)+'"':'')+' src="'+esc(f.loop||f.video)+'"></video>';
+  }
   if(f.src)return '<img src="'+esc(f.src)+'" alt=""'+(full?'':' loading="lazy"')+'>';
   const v=f.v||VAR[0];
   return '<div class="frame" style="background:'+esc(f.bg)+';transform:scale('+v.s+');transform-origin:'+v.o+'"></div>';
@@ -268,7 +264,7 @@ let cur=-1,elapsed=0,last=performance.now();
 const paused=()=>still||body.classList.contains("work")||body.classList.contains("info")||lb.classList.contains("open")||document.hidden;
 const go=i=>{
   const n=(i+P.length)%P.length;if(n===cur)return;
-  slides.forEach((s,k)=>{const on=k===n;s.classList.toggle("on",on);s.setAttribute("aria-hidden",!on);const v=s.querySelector("video");if(v){if(on)v.play().catch(()=>{});else v.pause()}});
+  slides.forEach((s,k)=>{const on=k===n;s.classList.toggle("on",on);s.setAttribute("aria-hidden",!on);const v=s.querySelector("video");if(v){v.muted=true;if(on)v.play().catch(()=>{});else v.pause()}});
   tabs.forEach((t,k)=>{t.setAttribute("aria-current",k===n);t.querySelector("i").style.transform="scaleX(0)"});
   cur=n;elapsed=0;
   if(!body.classList.contains("work")){const t=tabs[n],r=t.getBoundingClientRect();if(r.left<0||r.right>innerWidth)rail.scrollTo({left:t.parentElement.offsetLeft-12,behavior:still?"auto":"smooth"})}
@@ -304,7 +300,7 @@ stage.addEventListener("touchend",e=>{if(sx===null)return;const dx=e.changedTouc
 /* viewer */
 let vp=0,vf=0,lastFocus=null;
 const showItem=()=>{const p=P[vp],fr=framesOf(p),f=fr[vf];
-  if(f.video)lbMedia.innerHTML='<video controls autoplay playsinline'+(f.poster?' poster="'+esc(f.poster)+'"':'')+' src="'+esc(f.video)+'"></video>';
+  if(f.video)lbMedia.innerHTML='<video controls autoplay playsinline'+(p.reel?' loop muted':'')+(f.poster?' poster="'+esc(f.poster)+'"':'')+' src="'+esc(f.video)+'"></video>';
   else if(f.src)lbMedia.innerHTML='<img src="'+esc(f.src)+'" alt="'+esc(p.t)+'">';
   else lbMedia.innerHTML=frameHTML(f,true)+(p.reel?'<div class="msg">Your showreel plays here</div>':'<div class="msg">'+(p.k==="film"?"Your film plays here":"Your photograph shows here")+'</div>');
   $("lbTitle").textContent=p.t;$("lbMeta").textContent=p.m;$("lbCount").textContent=fr.length>1?(vf+1)+" / "+fr.length:"";
